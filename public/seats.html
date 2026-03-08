@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <title>Seminary Library – Seats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body
+    class="min-h-screen bg-slate-950 text-slate-50"
+    data-page="seats"
+  >
+    <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-4 pb-4 pt-4">
+      <!-- Top bar -->
+      <header class="mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-[0.3em] text-slate-400">
+              Seminary Library
+            </p>
+            <h1
+              class="mt-1 text-xl font-semibold tracking-tight text-slate-50 flex items-center gap-2"
+            >
+              Desk Overview
+            </h1>
+            <p class="mt-0.5 text-[11px] text-slate-500">
+              Live occupancy for all 72 study seats.
+            </p>
+          </div>
+          <div
+            class="hidden sm:flex items-center gap-2 rounded-full bg-slate-900/80 px-3 py-1 text-[11px] text-slate-400 border border-slate-800"
+          >
+            <span class="status-dot bg-emerald-400"></span>
+            <span>Online</span>
+          </div>
+        </div>
+
+        <!-- Tab bar -->
+        <div
+          class="mt-4 inline-flex rounded-full bg-slate-900/80 p-1 text-[11px] border border-slate-800"
+        >
+          <button
+            class="rounded-full bg-slate-950/90 px-3 py-1.5 text-slate-100 shadow-sm shadow-slate-900"
+          >
+            Occupancy
+          </button>
+          <button
+            class="rounded-full px-3 py-1.5 text-slate-400 hover:text-slate-200"
+          >
+            Payments
+          </button>
+        </div>
+      </header>
+
+      <!-- Search and controls -->
+      <section class="mb-3">
+        <div class="glass-panel flex items-center gap-2 px-3 py-2.5">
+          <div
+            class="flex flex-1 items-center rounded-xl bg-slate-950/70 px-2.5 py-1.5 text-[13px] text-slate-300 border border-slate-800"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              class="h-4 w-4 text-slate-500"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M9 3.5a5.5 5.5 0 1 0 3.473 9.8.75.75 0 0 1 .944.086l3.397 3.397a.75.75 0 1 1-1.06 1.06l-3.397-3.396a.75.75 0 0 1-.086-.944A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0A4 4 0 0 1 5 9Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <input
+              id="seats-search"
+              type="text"
+              placeholder="Search by student or seat (e.g. Seat 5, Rahul)..."
+              class="ml-2 w-full bg-transparent text-[12px] outline-none placeholder:text-slate-500"
+            />
+          </div>
+          <button
+            class="hidden sm:inline-flex items-center justify-center rounded-xl bg-slate-900/70 px-3 py-2 text-[11px] text-slate-300 border border-slate-800 hover:bg-slate-900"
+          >
+            Filters
+          </button>
+        </div>
+      </section>
+
+      <!-- Seats grid -->
+      <main
+        class="glass-panel flex-1 overflow-hidden p-3 md:p-4 flex flex-col"
+      >
+        <div class="mb-2 flex items-center justify-between text-[11px]">
+          <p class="text-slate-400">
+            <span class="font-semibold text-slate-200">72 seats</span> • Tap a
+            card to view all bookings.
+          </p>
+          <div class="hidden md:flex items-center gap-2 text-[10px]">
+            <div class="inline-flex items-center gap-1 text-emerald-300">
+              <span class="status-dot bg-emerald-400"></span><span>Available</span>
+            </div>
+            <div class="inline-flex items-center gap-1 text-slate-300">
+              <span class="status-dot bg-slate-300"></span><span>Occupied</span>
+            </div>
+            <div class="inline-flex items-center gap-1 text-amber-300">
+              <span class="status-dot bg-amber-300"></span
+              ><span>Expiring soon</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="seats-grid"
+          class="mt-1 grid flex-1 grid-cols-2 gap-2.5 overflow-y-auto pr-0.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+        >
+          <!-- Seat cards injected via JS -->
+        </div>
+      </main>
+
+      <!-- Bottom navigation -->
+      <nav
+        class="mt-3 flex items-center justify-between rounded-2xl bg-slate-950/80 px-4 py-2 text-[11px] text-slate-400 border border-slate-800"
+      >
+        <a
+          href="/seats.html"
+          data-nav-link="seats"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Overview</span>
+        </a>
+        <a
+          href="/students.html"
+          data-nav-link="students"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Students</span>
+        </a>
+        <a
+          href="/dashboard.html"
+          data-nav-link="dashboard"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="/reports.html"
+          data-nav-link="reports"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Reports</span>
+        </a>
+        <a
+          href="/settings.html"
+          data-nav-link="settings"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>More</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Seat modal -->
+    <div id="seat-modal" class="modal-overlay">
+      <div class="modal-panel glass-panel p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p
+              class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400"
+            >
+              Seat Details
+            </p>
+            <h2
+              id="seat-modal-title"
+              class="mt-0.5 text-sm font-semibold text-slate-50"
+            >
+              Seat
+            </h2>
+          </div>
+          <button
+            id="seat-modal-close"
+            class="rounded-full bg-slate-900/80 px-2 py-1 text-[11px] text-slate-300 border border-slate-700 hover:bg-slate-800"
+          >
+            Close
+          </button>
+        </div>
+        <div
+          id="seat-modal-list"
+          class="mt-2 max-h-72 space-y-2 overflow-y-auto pr-1 text-xs"
+        ></div>
+      </div>
+    </div>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
+

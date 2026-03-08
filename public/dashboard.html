@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <title>Seminary Library – Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body
+    class="min-h-screen bg-slate-950 text-slate-50"
+    data-page="dashboard"
+  >
+    <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-4 pb-4 pt-4">
+      <!-- Top bar -->
+      <header class="mb-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-400">
+            Seminary Library
+          </p>
+          <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-50">
+            Dashboard
+          </h1>
+          <p class="mt-0.5 text-[11px] text-slate-500">
+            Live view of seat occupancy, expirations, and revenue.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <div
+            class="flex items-center gap-1 rounded-full bg-emerald-500/10 px-3 py-1 text-emerald-300 border border-emerald-500/40"
+          >
+            <span class="status-dot bg-emerald-400"></span>
+            <span>Online</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main grid -->
+      <main class="grid flex-1 gap-4 md:grid-cols-[2fr,1.2fr]">
+        <!-- Left column -->
+        <section class="space-y-4">
+          <!-- Occupancy summary -->
+          <div class="glass-panel p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400">
+                  Occupancy
+                </p>
+                <p class="mt-0.5 text-[11px] text-slate-500">
+                  Quick glance at how busy the library is right now.
+                </p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div
+                class="rounded-2xl bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-slate-900/80 px-3 py-3 border border-emerald-500/40"
+              >
+                <p class="text-[11px] text-emerald-200/90">Seats Occupied</p>
+                <p
+                  id="card-seats-occupied"
+                  class="mt-1 text-2xl font-semibold tracking-tight text-emerald-300"
+                >
+                  0
+                </p>
+              </div>
+              <div
+                class="rounded-2xl bg-slate-900/60 px-3 py-3 border border-slate-700/70"
+              >
+                <p class="text-[11px] text-slate-400">Seats Available</p>
+                <p
+                  id="card-seats-available"
+                  class="mt-1 text-2xl font-semibold tracking-tight text-slate-100"
+                >
+                  72
+                </p>
+              </div>
+              <div
+                class="rounded-2xl bg-slate-900/60 px-3 py-3 border border-slate-700/70"
+              >
+                <p class="text-[11px] text-slate-400">Expiring Today</p>
+                <p
+                  id="card-expiring-today"
+                  class="mt-1 text-2xl font-semibold tracking-tight text-slate-100"
+                >
+                  0
+                </p>
+              </div>
+              <div
+                class="rounded-2xl bg-slate-900/60 px-3 py-3 border border-slate-700/70"
+              >
+                <p class="text-[11px] text-slate-400">Expiring Tomorrow</p>
+                <p
+                  id="card-expiring-tomorrow"
+                  class="mt-1 text-2xl font-semibold tracking-tight text-slate-100"
+                >
+                  0
+                </p>
+              </div>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-2">
+              <div
+                class="rounded-2xl bg-slate-900/60 px-3 py-3 border border-slate-700/70"
+              >
+                <p class="text-[11px] text-slate-400">This Week Expiry</p>
+                <p
+                  id="card-expiring-week"
+                  class="mt-1 text-2xl font-semibold tracking-tight text-slate-100"
+                >
+                  0
+                </p>
+              </div>
+              <div
+                class="rounded-2xl bg-slate-900/60 px-3 py-3 border border-slate-700/70"
+              >
+                <p class="text-[11px] text-slate-400">Next 30 Days</p>
+                <p
+                  id="card-expiring-30"
+                  class="mt-1 text-2xl font-semibold tracking-tight text-slate-100"
+                >
+                  0
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Revenue charts -->
+          <div class="glass-panel p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p
+                  class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400"
+                >
+                  Revenue
+                </p>
+                <p class="mt-0.5 text-[11px] text-slate-500">
+                  Daily and monthly fee collections.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              <div class="rounded-2xl bg-slate-950/60 p-3 border border-slate-800">
+                <p class="mb-2 text-[11px] text-slate-400">Daily Revenue</p>
+                <canvas id="chart-daily-revenue" height="160"></canvas>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 p-3 border border-slate-800">
+                <p class="mb-2 text-[11px] text-slate-400">Monthly Revenue</p>
+                <canvas id="chart-monthly-revenue" height="160"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right column -->
+        <section class="space-y-4">
+          <!-- Revenue summary -->
+          <div class="glass-panel p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <p
+                  class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400"
+                >
+                  Collections
+                </p>
+                <p class="mt-0.5 text-[11px] text-slate-500">
+                  Track today's and monthly fee collection.
+                </p>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div
+                class="flex items-center justify-between rounded-2xl bg-emerald-500/10 px-3 py-2.5 border border-emerald-500/40"
+              >
+                <div>
+                  <p class="text-[11px] text-emerald-200/90">Today's Revenue</p>
+                  <p
+                    id="revenue-today"
+                    class="mt-1 text-lg font-semibold tracking-tight text-emerald-300"
+                  >
+                    ₹0
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-2xl bg-slate-900/60 px-3 py-2.5 border border-slate-700/80"
+              >
+                <div>
+                  <p class="text-[11px] text-slate-400">Monthly Revenue</p>
+                  <p
+                    id="revenue-month"
+                    class="mt-1 text-lg font-semibold tracking-tight text-slate-100"
+                  >
+                    ₹0
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-2xl bg-amber-500/10 px-3 py-2.5 border border-amber-500/40"
+              >
+                <div>
+                  <p class="text-[11px] text-amber-200/90">Pending Fees</p>
+                  <p
+                    id="revenue-pending"
+                    class="mt-1 text-lg font-semibold tracking-tight text-amber-200"
+                  >
+                    ₹0
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts -->
+          <div class="glass-panel p-4 flex flex-col h-[340px]">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <p
+                  class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400"
+                >
+                  Alerts
+                </p>
+                <p class="mt-0.5 text-[11px] text-slate-500">
+                  Expiring seats, expired bookings, and pending fees.
+                </p>
+              </div>
+            </div>
+            <div
+              id="alerts-list"
+              class="flex-1 space-y-2 overflow-y-auto pr-1 text-xs"
+            >
+              <p class="text-sm text-slate-400">
+                Loading alerts for your seats...
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom navigation -->
+      <nav
+        class="mt-3 flex items-center justify-between rounded-2xl bg-slate-950/80 px-4 py-2 text-[11px] text-slate-400 border border-slate-800"
+      >
+        <a
+          href="/seats.html"
+          data-nav-link="seats"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Overview</span>
+        </a>
+        <a
+          href="/students.html"
+          data-nav-link="students"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Students</span>
+        </a>
+        <a
+          href="/dashboard.html"
+          data-nav-link="dashboard"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="/reports.html"
+          data-nav-link="reports"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Reports</span>
+        </a>
+        <a
+          href="/settings.html"
+          data-nav-link="settings"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>More</span>
+        </a>
+      </nav>
+    </div>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
+

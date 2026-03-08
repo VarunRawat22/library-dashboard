@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <title>Seminary Library – Students</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  </head>
+  <body
+    class="min-h-screen bg-slate-950 text-slate-50"
+    data-page="students"
+  >
+    <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-4 pb-4 pt-4">
+      <!-- Top bar -->
+      <header class="mb-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-slate-400">
+            Seminary Library
+          </p>
+          <h1 class="mt-1 text-xl font-semibold tracking-tight text-slate-50">
+            Students
+          </h1>
+          <p class="mt-0.5 text-[11px] text-slate-500">
+            Manage student bookings, fees, and Excel import/export.
+          </p>
+        </div>
+      </header>
+
+      <!-- Main layout -->
+      <main class="grid flex-1 gap-4 md:grid-cols-[1.3fr,1.7fr]">
+        <!-- Form column -->
+        <section class="glass-panel p-4 space-y-3">
+          <div>
+            <p
+              class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400"
+            >
+              Booking Details
+            </p>
+            <p class="mt-0.5 text-[11px] text-slate-500">
+              Add or edit individual student bookings.
+            </p>
+          </div>
+
+          <form id="student-form" class="space-y-3 text-xs">
+            <div class="space-y-1">
+              <label
+                for="student_name"
+                class="block text-[11px] text-slate-300"
+                >Student Name</label
+              >
+              <input
+                id="student_name"
+                name="student_name"
+                type="text"
+                required
+                class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                placeholder="Rahul Sharma"
+              />
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="space-y-1">
+                <label
+                  for="seat_number"
+                  class="block text-[11px] text-slate-300"
+                  >Seat</label
+                >
+                <input
+                  id="seat_number"
+                  name="seat_number"
+                  type="number"
+                  min="1"
+                  max="72"
+                  required
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                  placeholder="5"
+                />
+              </div>
+              <div class="space-y-1">
+                <label for="date" class="block text-[11px] text-slate-300"
+                  >Date</label
+                >
+                <input
+                  id="date"
+                  name="date"
+                  type="date"
+                  required
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                />
+              </div>
+              <div class="space-y-1">
+                <label for="end_date" class="block text-[11px] text-slate-300"
+                  >Booked Till (optional)</label
+                >
+                <input
+                  id="end_date"
+                  name="end_date"
+                  type="date"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                />
+                <p class="mt-0.5 text-[10px] text-slate-500">
+                  For monthly seats, set the last date of the package.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label
+                  for="in_time"
+                  class="block text-[11px] text-slate-300"
+                  >In Time</label
+                >
+                <input
+                  id="in_time"
+                  name="in_time"
+                  type="time"
+                  required
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                />
+              </div>
+              <div class="space-y-1">
+                <label
+                  for="out_time"
+                  class="block text-[11px] text-slate-300"
+                  >Out Time</label
+                >
+                <input
+                  id="out_time"
+                  name="out_time"
+                  type="time"
+                  required
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label for="fee" class="block text-[11px] text-slate-300"
+                  >Fee (₹)</label
+                >
+                <input
+                  id="fee"
+                  name="fee"
+                  type="number"
+                  min="0"
+                  step="10"
+                  required
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                  placeholder="200"
+                />
+              </div>
+              <div class="space-y-1">
+                <label
+                  for="payment_status"
+                  class="block text-[11px] text-slate-300"
+                  >Payment Status</label
+                >
+                <select
+                  id="payment_status"
+                  name="payment_status"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-xs text-slate-50 outline-none focus:border-sky-500"
+                >
+                  <option value="Paid">Paid</option>
+                  <option value="Pending" selected>Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/40 hover:bg-sky-400"
+              >
+                Save Booking
+              </button>
+              <button
+                type="button"
+                id="student-form-reset"
+                class="text-[11px] text-slate-400 hover:text-slate-200"
+              >
+                Clear
+              </button>
+            </div>
+          </form>
+
+          <hr class="border-slate-800/80" />
+
+          <!-- Excel import/export -->
+          <div class="space-y-2 text-[11px]">
+            <div class="flex items-center justify-between">
+              <p class="text-slate-400">Excel Import / Export</p>
+              <p class="text-[10px] text-slate-500">
+                Format:
+                <span class="text-slate-300"
+                  >Name | Seat | InTime | OutTime | Fee | Date | EndDate
+                  (optional)</span
+                >
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="excel-export-btn"
+                class="inline-flex flex-1 items-center justify-center rounded-xl bg-slate-900 px-3 py-2 text-[11px] text-slate-100 border border-slate-700 hover:bg-slate-800"
+              >
+                Export Students
+              </button>
+              <label
+                class="inline-flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-slate-900 px-3 py-2 text-[11px] text-slate-100 border border-slate-700 hover:bg-slate-800"
+              >
+                Import Excel
+                <input
+                  id="excel-import-input"
+                  type="file"
+                  accept=".xlsx,.xls"
+                  class="hidden"
+                />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Table column -->
+        <section class="glass-panel flex flex-col p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <div>
+              <p
+                class="text-xs font-medium uppercase tracking-[0.2em] text-slate-400"
+              >
+                All Bookings
+              </p>
+              <p class="mt-0.5 text-[11px] text-slate-500">
+                Search by student name or seat number.
+              </p>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div
+              class="flex items-center rounded-xl bg-slate-950/70 px-2.5 py-1.5 text-[12px] text-slate-300 border border-slate-800"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                class="h-4 w-4 text-slate-500"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M9 3.5a5.5 5.5 0 1 0 3.473 9.8.75.75 0 0 1 .944.086l3.397 3.397a.75.75 0 1 1-1.06 1.06l-3.397-3.396a.75.75 0 0 1-.086-.944A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0A4 4 0 0 1 5 9Z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <input
+                id="students-search"
+                type="text"
+                placeholder="Search students or seats..."
+                class="ml-2 w-full bg-transparent text-[12px] outline-none placeholder:text-slate-500"
+              />
+            </div>
+          </div>
+
+          <div class="mt-1 flex-1 overflow-hidden rounded-2xl border border-slate-800">
+            <div class="h-full overflow-auto text-xs">
+              <table class="min-w-full border-collapse">
+                <thead class="bg-slate-950/80 text-[11px] text-slate-400">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-medium">Name</th>
+                    <th class="px-3 py-2 text-left font-medium">Seat</th>
+                    <th class="px-3 py-2 text-left font-medium">Start</th>
+                    <th class="px-3 py-2 text-left font-medium">End</th>
+                    <th class="px-3 py-2 text-left font-medium">In</th>
+                    <th class="px-3 py-2 text-left font-medium">Out</th>
+                    <th class="px-3 py-2 text-left font-medium">Fee</th>
+                    <th class="px-3 py-2 text-left font-medium">Status</th>
+                    <th class="px-3 py-2 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="students-table-body" class="bg-slate-950/40">
+                  <!-- Rows injected via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom navigation -->
+      <nav
+        class="mt-3 flex items-center justify-between rounded-2xl bg-slate-950/80 px-4 py-2 text-[11px] text-slate-400 border border-slate-800"
+      >
+        <a
+          href="/seats.html"
+          data-nav-link="seats"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Overview</span>
+        </a>
+        <a
+          href="/students.html"
+          data-nav-link="students"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Students</span>
+        </a>
+        <a
+          href="/dashboard.html"
+          data-nav-link="dashboard"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Dashboard</span>
+        </a>
+        <a
+          href="/reports.html"
+          data-nav-link="reports"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>Reports</span>
+        </a>
+        <a
+          href="/settings.html"
+          data-nav-link="settings"
+          class="flex flex-1 flex-col items-center justify-center gap-0.5"
+        >
+          <span>More</span>
+        </a>
+      </nav>
+    </div>
+
+    <script>
+      // Pre-fill today's date in the booking form
+      document.addEventListener('DOMContentLoaded', () => {
+        const dateInput = document.getElementById('date');
+        if (dateInput) {
+          const today = new Date().toISOString().slice(0, 10);
+          dateInput.value = today;
+        }
+      });
+    </script>
+    <script src="/script.js"></script>
+  </body>
+</html>
+
