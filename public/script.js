@@ -521,7 +521,8 @@ async function initStudentsPage() {
 
   async function fetchBookings() {
     try {
-      const q = (searchInput?.value || '').trim();
+      const qRaw = (searchInput?.value || '').trim();
+      const q = qRaw;
       const params = new URLSearchParams();
       if (q) params.set('q', q);
       const res = await apiFetch(`/api/bookings?${params.toString()}`);

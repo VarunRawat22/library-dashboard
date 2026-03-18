@@ -19,6 +19,20 @@ app.use(cookieParser());
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Root route: redirect to app entry
+app.get('/', (req, res) => {
+  const token = req.cookies?.token;
+  if (token) {
+    try {
+      jwt.verify(token, JWT_SECRET);
+      return res.redirect('/dashboard.html');
+    } catch (e) {
+      // ignore invalid/expired token
+    }
+  }
+  return res.redirect('/login.html');
+});
+
 // Initialize SQLite database (better-sqlite3 works on Node 22)
 const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
@@ -140,8 +154,10 @@ function getSeatStatusForTodaySeat(bookingsForSeat) {
   let status = 'available';
 
   bookingsForSeat.forEach((b) => {
-    const start = parseDateTime(b.date, b.in_time).getTime();
-    const end = parseDateTime(b.date, b.out_time).getTime();
+    // For subscription seats, `b.date` might be the subscription start.
+    // Seat occupancy for overview should be based on today's time window.
+    const start = parseDateTime(getTodayISO(), b.in_time).getTime();
+    const end = parseDateTime(getTodayISO(), b.out_time).getTime();
     if (nowMs >= start && nowMs < end) {
       if (end - nowMs <= THIRTY_MIN) {
         status = 'expiring';
@@ -199,7 +215,10 @@ app.get('/api/seats', (req, res) => {
   try {
     const rows = db
       .prepare(
-        'SELECT * FROM bookings WHERE date = ? ORDER BY seat_number, in_time'
+        `SELECT *
+         FROM bookings
+         WHERE ? BETWEEN date AND COALESCE(end_date, date)
+         ORDER BY seat_number, in_time`
       )
       .all(today);
 
@@ -234,8 +253,16 @@ app.get('/api/bookings', (req, res) => {
   const params = [];
 
   if (q) {
-    filters.push('s.name LIKE ?');
-    params.push(`%${q}%`);
+    const qStr = String(q).trim();
+    const qSeat = parseInt(qStr.replace(/[^0-9]/g, ''), 10);
+    if (!Number.isNaN(qSeat) && String(qSeat) === qStr.replace(/[^0-9]/g, '')) {
+      // If user typed a number (or "Seat 12"), search both seat number and student name.
+      filters.push('(b.seat_number = ? OR s.name LIKE ?)');
+      params.push(qSeat, `%${qStr}%`);
+    } else {
+      filters.push('s.name LIKE ?');
+      params.push(`%${qStr}%`);
+    }
   }
   if (seat) {
     filters.push('b.seat_number = ?');
@@ -728,60 +755,144 @@ app.get('/api/bookings/:id/pdf', (req, res) => {
 
     doc.pipe(res);
 
-    // Header
-    doc
-      .fontSize(10)
-      .fillColor('#64748b')
-      .text('Seminary Library', { align: 'left' });
-    doc
-      .moveDown(0.2)
-      .fontSize(18)
-      .fillColor('#0f172a')
-      .text('Seat Pass', { align: 'left' });
-
-    doc.moveDown(0.6);
-
-    // Student + seat info
-    doc
-      .fontSize(12)
-      .fillColor('#020617')
-      .text(`Student: ${booking.student_name}`);
-    doc
-      .moveDown(0.2)
-      .fontSize(11)
-      .fillColor('#020617')
-      .text(`Seat Number: ${booking.seat_number}`);
+    const pageW = doc.page.width;
+    const pageH = doc.page.height;
+    const margin = doc.page.margins.left;
+    const cardX = margin;
+    const cardY = margin;
+    const cardW = pageW - margin * 2;
+    const cardH = pageH - margin * 2;
+    const radius = 18;
 
     const startDate = booking.date;
     const endDate = booking.end_date || booking.date;
+    const paid = String(booking.payment_status || '').toLowerCase() === 'paid';
 
+    // Card background
     doc
-      .moveDown(0.4)
-      .fontSize(11)
-      .fillColor('#020617')
-      .text(`Subscription: ${startDate} → ${endDate}`);
+      .roundedRect(cardX, cardY, cardW, cardH, radius)
+      .fillAndStroke('#ffffff', '#e2e8f0');
 
+    // Header band
+    const headerH = 92;
     doc
-      .moveDown(0.2)
-      .fontSize(11)
-      .text(`Daily Timing: ${booking.in_time} – ${booking.out_time}`);
+      .save()
+      .roundedRect(cardX, cardY, cardW, headerH, radius)
+      .clip()
+      .rect(cardX, cardY, cardW, headerH)
+      .fill('#0b1220')
+      .restore();
 
+    // Accent strip
     doc
-      .moveDown(0.4)
-      .fontSize(11)
-      .text(`Fee: ₹${booking.fee}`);
+      .rect(cardX, cardY + headerH - 8, cardW, 8)
+      .fill('#22c55e');
 
+    // Header text
     doc
-      .moveDown(0.2)
-      .fontSize(11)
-      .text(`Payment Status: ${booking.payment_status}`);
+      .fontSize(10)
+      .fillColor('#94a3b8')
+      .text('SEMINARY LIBRARY', cardX + 18, cardY + 16, {
+        characterSpacing: 1.2
+      });
+    doc
+      .fontSize(22)
+      .fillColor('#f8fafc')
+      .text('Seat Pass', cardX + 18, cardY + 34);
 
+    // Seat badge
+    const badgeR = 26;
+    const badgeCx = cardX + cardW - 18 - badgeR;
+    const badgeCy = cardY + 20 + badgeR;
     doc
-      .moveDown(1)
+      .circle(badgeCx, badgeCy, badgeR)
+      .fill(paid ? '#16a34a' : '#f59e0b');
+    doc
+      .fontSize(10)
+      .fillColor('#0b1220')
+      .text('SEAT', badgeCx - 14, badgeCy - 10, { width: 28, align: 'center' });
+    doc
+      .fontSize(14)
+      .fillColor('#0b1220')
+      .text(String(booking.seat_number), badgeCx - 14, badgeCy + 2, {
+        width: 28,
+        align: 'center'
+      });
+
+    // Content layout
+    const contentX = cardX + 18;
+    let y = cardY + headerH + 22;
+
+    function row(label, value) {
+      doc.fontSize(9).fillColor('#64748b').text(label, contentX, y);
+      doc
+        .fontSize(12)
+        .fillColor('#0f172a')
+        .text(value, contentX, y + 12, { width: cardW - 36 });
+      y += 44;
+    }
+
+    // Student name prominent
+    doc
       .fontSize(9)
       .fillColor('#64748b')
-      .text('Please carry this pass while using the library seat.', {
-        align: 'left'
+      .text('STUDENT', contentX, y);
+    doc
+      .fontSize(16)
+      .fillColor('#0f172a')
+      .text(booking.student_name, contentX, y + 12, {
+        width: cardW - 36
+      });
+    y += 52;
+
+    // Two-column rows
+    const colGap = 14;
+    const colW = (cardW - 36 - colGap) / 2;
+    function twoColRow(l1, v1, l2, v2) {
+      doc.fontSize(9).fillColor('#64748b').text(l1, contentX, y);
+      doc
+        .fontSize(12)
+        .fillColor('#0f172a')
+        .text(v1, contentX, y + 12, { width: colW });
+      doc
+        .fontSize(9)
+        .fillColor('#64748b')
+        .text(l2, contentX + colW + colGap, y);
+      doc
+        .fontSize(12)
+        .fillColor('#0f172a')
+        .text(v2, contentX + colW + colGap, y + 12, { width: colW });
+      y += 44;
+    }
+
+    twoColRow('SUBSCRIPTION START', startDate, 'SUBSCRIPTION END', endDate);
+    twoColRow('IN TIME', booking.in_time, 'OUT TIME', booking.out_time);
+    twoColRow('FEE', `₹${booking.fee}`, 'PAYMENT', booking.payment_status);
+
+    // Divider
+    doc
+      .moveTo(cardX + 18, cardY + cardH - 86)
+      .lineTo(cardX + cardW - 18, cardY + cardH - 86)
+      .lineWidth(1)
+      .strokeColor('#e2e8f0')
+      .stroke();
+
+    // Footer
+    const gen = new Date().toISOString().slice(0, 10);
+    doc
+      .fontSize(9)
+      .fillColor('#64748b')
+      .text(
+        'Please carry this pass while using the library seat.',
+        cardX + 18,
+        cardY + cardH - 74,
+        { width: cardW - 36 }
+      );
+    doc
+      .fontSize(8)
+      .fillColor('#94a3b8')
+      .text(`Booking ID: ${booking.id}  •  Generated: ${gen}`, cardX + 18, cardY + cardH - 40, {
+        width: cardW - 36
       });
 
     doc.end();
